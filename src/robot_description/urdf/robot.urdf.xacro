@@ -1,0 +1,191 @@
+<?xml version="1.0"?>
+<!--
+  差速驱动避障小车模型（ROS 2 Jazzy + Gazebo Harmonic / gz-sim）
+  - base_link：底盘
+  - left_wheel_link / right_wheel_link：差速驱动轮（DiffDrive 插件控制）
+  - caster 前后支撑轮
+  - laser_link：2D 激光雷达（gpu_lidar）
+  说明：生成时模型名固定为 base_link，配合 gz 的 pose->tf 桥，
+        可为 RViz 提供 world -> base_link 的 TF。
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="diff_robot">
+
+  <xacro:macro name="diff_drive_robot" params="prefix">
+
+    <!-- ================= 底盘 ================= -->
+    <link name="${prefix}base_link">
+      <inertial>
+        <mass value="2.0"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <inertia ixx="0.012" ixy="0.0" ixz="0.0" iyy="0.014" iyz="0.0" izz="0.022"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.28 0.20 0.08"/>
+        </geometry>
+        <material name="chassis_material">
+          <color rgba="0.2 0.5 0.9 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.28 0.20 0.08"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <!-- ================= 左轮 ================= -->
+    <link name="${prefix}left_wheel_link">
+      <inertial>
+        <mass value="0.2"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <inertia ixx="0.0001" ixy="0.0" ixz="0.0" iyy="0.0002" iyz="0.0" izz="0.0001"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
+        <geometry>
+          <cylinder radius="0.05" length="0.03"/>
+        </geometry>
+        <material name="wheel_material">
+          <color rgba="0.15 0.15 0.15 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
+        <geometry>
+          <cylinder radius="0.05" length="0.03"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}left_wheel_joint" type="continuous">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}left_wheel_link"/>
+      <origin xyz="0 0.11 -0.05" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+
+    <!-- ================= 右轮 ================= -->
+    <link name="${prefix}right_wheel_link">
+      <inertial>
+        <mass value="0.2"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <inertia ixx="0.0001" ixy="0.0" ixz="0.0" iyy="0.0002" iyz="0.0" izz="0.0001"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
+        <geometry>
+          <cylinder radius="0.05" length="0.03"/>
+        </geometry>
+        <material name="wheel_material">
+          <color rgba="0.15 0.15 0.15 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
+        <geometry>
+          <cylinder radius="0.05" length="0.03"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}right_wheel_joint" type="continuous">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}right_wheel_link"/>
+      <origin xyz="0 -0.11 -0.05" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+
+    <!-- ================= 前后支撑轮 ================= -->
+    <xacro:macro name="caster_wheel" params="name x_pos">
+      <link name="${prefix}${name}">
+        <inertial>
+          <mass value="0.05"/>
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+          <inertia ixx="0.00002" ixy="0.0" ixz="0.0" iyy="0.00002" iyz="0.0" izz="0.00002"/>
+        </inertial>
+        <visual>
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+          <geometry>
+            <sphere radius="0.02"/>
+          </geometry>
+          <material name="caster_material">
+            <color rgba="0.8 0.8 0.8 1.0"/>
+          </material>
+        </visual>
+        <collision>
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+          <geometry>
+            <sphere radius="0.02"/>
+          </geometry>
+        </collision>
+      </link>
+
+      <joint name="${prefix}${name}_joint" type="fixed">
+        <parent link="${prefix}base_link"/>
+        <child link="${prefix}${name}"/>
+        <origin xyz="${x_pos} 0 -0.08" rpy="0 0 0"/>
+      </joint>
+    </xacro:macro>
+
+    <xacro:caster_wheel name="front_caster_link" x_pos="0.12"/>
+    <xacro:caster_wheel name="rear_caster_link" x_pos="-0.12"/>
+
+    <!-- ================= 激光雷达 ================= -->
+    <link name="${prefix}laser_link">
+      <inertial>
+        <mass value="0.05"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <inertia ixx="0.00002" ixy="0.0" ixz="0.0" iyy="0.00002" iyz="0.0" izz="0.00002"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.03" length="0.04"/>
+        </geometry>
+        <material name="laser_material">
+          <color rgba="0.9 0.3 0.1 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.03" length="0.04"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}laser_joint" type="fixed">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}laser_link"/>
+      <origin xyz="0.05 0 0.06" rpy="0 0 0"/>
+    </joint>
+
+  </xacro:macro>
+
+  <!-- 默认实例：无前缀 -->
+  <xacro:diff_drive_robot prefix=""/>
+
+  <!-- ================= Gazebo 插件 ================= -->
+  <gazebo>
+    <!-- 差速驱动 -->
+    <plugin filename="gz-sim-diff-drive-system"
+            name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.22</wheel_separation>
+      <wheel_radius>0.05</wheel_radius>
+      <max_wheel_acceleration>3.0</max_wheel_acceleration>
+      <max_wheel_torque>20.0</max_wheel_torque>
+      <odom_publish_frequency>20</odom_publish_frequency>
+      <topic>cmd_vel</topic>
+    </plugin>
+  </gazebo>
+
+  <!-- 说明：本机 Gazebo Harmonic Sensors 系统渲染初始化失败（Ogre EGL 无法使用
+       NVIDIA GPU），故不再声明 gz 传感器；/scan 由 robot_behavior_py 的
+       virtual_laser_node 发布（基于 odom + 障碍物布局做射线求交）。 -->
+
+</robot>

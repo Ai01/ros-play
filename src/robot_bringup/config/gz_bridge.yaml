@@ -1,0 +1,50 @@
+# ros_gz_bridge 话题桥接配置
+# 方向约定：GZ_TO_ROS / ROS_TO_GZ
+- ros_topic_name: cmd_vel
+  gz_topic_name: /cmd_vel
+  ros_type_name: geometry_msgs/msg/Twist
+  gz_type_name: gz.msgs.Twist
+  direction: ROS_TO_GZ
+
+- ros_topic_name: odom
+  gz_topic_name: /model/base_link/odometry
+  ros_type_name: nav_msgs/msg/Odometry
+  gz_type_name: gz.msgs.Odometry
+  direction: GZ_TO_ROS
+
+# 说明：本机 gz Sensors 渲染初始化失败，无 /scan 话题；
+#      /scan 由 robot_behavior_py/virtual_laser_node 发布，此处不再桥接。
+
+# 移动障碍物：JointPositionController 目标位置（ROS -> GZ）
+- ros_topic_name: /obstacle_1/cmd_pos
+  gz_topic_name: /obstacle_1/cmd_pos
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: ROS_TO_GZ
+- ros_topic_name: /obstacle_2/cmd_pos
+  gz_topic_name: /obstacle_2/cmd_pos
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: ROS_TO_GZ
+- ros_topic_name: /obstacle_3/cmd_pos
+  gz_topic_name: /obstacle_3/cmd_pos
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: ROS_TO_GZ
+- ros_topic_name: /obstacle_4/cmd_pos
+  gz_topic_name: /obstacle_4/cmd_pos
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: ROS_TO_GZ
+- ros_topic_name: /obstacle_5/cmd_pos
+  gz_topic_name: /obstacle_5/cmd_pos
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: ROS_TO_GZ
+
+# 模型位姿 -> TF，提供 world -> base_link
+- ros_topic_name: /tf
+  gz_topic_name: /model/base_link/pose
+  ros_type_name: tf2_msgs/msg/TFMessage
+  gz_type_name: gz.msgs.Pose_V
+  direction: GZ_TO_ROS
